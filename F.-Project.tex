@@ -1,0 +1,548 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+% Set default figure placement to htbp
+\makeatletter
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{wrapfig}
+\usepackage{float}
+\usepackage{colortbl}
+\usepackage{pdflscape}
+\usepackage{tabu}
+\usepackage{threeparttable}
+\usepackage{threeparttablex}
+\usepackage[normalem]{ulem}
+\usepackage{makecell}
+\usepackage{xcolor}
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={STA 567 Project},
+  pdfauthor={SIMON ATOYIRE},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{STA 567 Project}
+\author{SIMON ATOYIRE}
+\date{2025-04-18}
+
+\begin{document}
+\maketitle
+
+{
+\setcounter{tocdepth}{2}
+\tableofcontents
+}
+\begin{verbatim}
+## Warning: package 'TH.data' was built under R version 4.4.3
+\end{verbatim}
+
+\begin{verbatim}
+## Loading required package: survival
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: package 'survival' was built under R version 4.4.3
+\end{verbatim}
+
+\begin{verbatim}
+## Loading required package: MASS
+\end{verbatim}
+
+\begin{verbatim}
+## 
+## Attaching package: 'TH.data'
+\end{verbatim}
+
+\begin{verbatim}
+## The following object is masked from 'package:MASS':
+## 
+##     geyser
+\end{verbatim}
+
+\begin{verbatim}
+## 
+## Attaching package: 'dplyr'
+\end{verbatim}
+
+\begin{verbatim}
+## The following object is masked from 'package:MASS':
+## 
+##     select
+\end{verbatim}
+
+\begin{verbatim}
+## The following objects are masked from 'package:stats':
+## 
+##     filter, lag
+\end{verbatim}
+
+\begin{verbatim}
+## The following objects are masked from 'package:base':
+## 
+##     intersect, setdiff, setequal, union
+\end{verbatim}
+
+\begin{verbatim}
+## Loading required package: ggplot2
+\end{verbatim}
+
+\begin{verbatim}
+## Loading required package: lattice
+\end{verbatim}
+
+\begin{verbatim}
+## 
+## Attaching package: 'caret'
+\end{verbatim}
+
+\begin{verbatim}
+## The following object is masked from 'package:survival':
+## 
+##     cluster
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: package 'rpart.plot' was built under R version 4.4.3
+\end{verbatim}
+
+\begin{verbatim}
+## corrplot 0.94 loaded
+\end{verbatim}
+
+\begin{verbatim}
+## 
+## Attaching package: 'kableExtra'
+\end{verbatim}
+
+\begin{verbatim}
+## The following object is masked from 'package:dplyr':
+## 
+##     group_rows
+\end{verbatim}
+
+\begin{verbatim}
+## 
+## Attaching package: 'patchwork'
+\end{verbatim}
+
+\begin{verbatim}
+## The following object is masked from 'package:MASS':
+## 
+##     area
+\end{verbatim}
+
+\section{Introduction}\label{introduction}
+
+The goal of this project is to identify the best predictive model for
+recurrence among breast cancer patients using the GBSG2 dataset. The
+dataset comprises clinical and demographic information on German
+patients with node-positive breast cancer, including variables such as
+age, tumor size, hormonal therapy status, menopausal status, number of
+positive lymph nodes, and hormone receptor levels. The response variable
+of interest is recurrence, coded as a binary outcome to indicate whether
+a patient experienced a relapse. Given the clinical relevance of
+recurrence prediction, accurate classification can inform patient
+monitoring strategies and treatment plans. This project evaluates
+several classification algorithms to determine the most accurate model,
+using the misclassification rate as the primary evaluation metric, along
+with sensitivity and specificity to assess model performance
+comprehensively.
+
+\subsubsection{Data Description}\label{data-description}
+
+The GBSG data set contains patient records from a 1984-1989 trial
+conducted by the German Breast Cancer Study Group (GBSG) of 720 patients
+with node positive breast cancer; it retains the 686 patients with
+complete data for the prognostic variables. The data consist of 686
+observations and 11 variables defined below.
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{pid} - patient identifier
+\item
+  \texttt{age} - age of patient in years
+\item
+  \texttt{horTH} - hormonal therapy, a factor at two levels no and yes
+\item
+  \texttt{menostat} - menopausal status, a factor at two levels pre
+  (premenopausal) and post (postmenopausal)
+\item
+  \texttt{tsize} - tumor size (in mm)
+\item
+  \texttt{tgrade} - tumor grade, a ordered factor at levels I
+  \textless{} II \textless{} III
+\item
+  \texttt{pnodes} - number of positive nodes
+\item
+  \texttt{progrec} - progesterone receptor (in fmol)
+\item
+  \texttt{estrec} - estrogen receptor (in fmol)
+\item
+  \texttt{time} - recurrence free survival time (in days)
+\item
+  \texttt{cens} - censoring indicator (0- censored, 1- event)
+\end{itemize}
+
+\begin{verbatim}
+##      horTh        age   menostat      tsize     tgrade     pnodes    progrec 
+##          0          0          0          0          0          0          0 
+##     estrec       time recurrence 
+##          0          0          0
+\end{verbatim}
+
+\section{Exploratory Data Analysis}\label{exploratory-data-analysis}
+
+\includegraphics{F.-Project_files/figure-latex/unnamed-chunk-3-1.pdf}
+\includegraphics{F.-Project_files/figure-latex/unnamed-chunk-3-2.pdf}
+\includegraphics{F.-Project_files/figure-latex/unnamed-chunk-3-3.pdf}
+
+Exploratory data analysis (EDA) was conducted to understand the
+structure and distribution of the dataset before modeling. The dataset
+was found to have no missing values, and the number of patients who did
+not experience recurrence appear to be slightly more than those who
+experienced recurrence as seen in Fig.1. Descriptive statistics and
+visualizations were used to explore both numeric and categorical
+variables. For quantitative variables such as age, tumor size, and
+number of positive lymph nodes, the boxplots and histograms revealed
+some right-skewed distributions, particularly for tumor size, number of
+positive lymph nodes, progesterone receptor, and estrogen receptor.
+These visualizations also suggested that patients who experienced
+recurrence were older and tended to have higher number of positive lymph
+nodes and lower progesterone and estrogen receptor levels. Correlation
+analysis among numeric predictors showed low to moderate correlations,
+reducing concerns about multicollinearity and indicating that the
+variables could contribute independently to the predictive models. Bar
+plots of hormone therapy and menopausal status across recurrence
+categories highlighted some potential relationships between the
+variables and recurrence status of patients.
+
+\section{Data Analysis}\label{data-analysis}
+
+\subsubsection{Model Fitting and Tuning}\label{model-fitting-and-tuning}
+
+Six classification models were fitted and compared: ridge logistic
+regression, k-nearest neighbors (KNN), quadratic discriminant analysis
+(QDA), ridge regression, classification trees, and AdaBoost. The
+accuracy of these models in predicting if a patient experiences
+recurrence or not were compared and the best model was selected.
+
+\subsubsection{Model 1: Logistic
+Regression}\label{model-1-logistic-regression}
+
+\begin{longtable}[]{@{}lrrrr@{}}
+\caption{Logistic Regression Results}\tabularnewline
+\toprule\noalign{}
+& Estimate & Std. Error & z value & p-value \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+& Estimate & Std. Error & z value & p-value \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+(Intercept) & 1.279 & 0.814 & 1.571 & 0.116 \\
+horThyes & -0.261 & 0.232 & -1.129 & 0.259 \\
+age & -0.018 & 0.017 & -1.079 & 0.281 \\
+menostatPost & 0.807 & 0.327 & 2.467 & 0.014 \\
+tsize & 0.011 & 0.008 & 1.464 & 0.143 \\
+tgrade.L & 0.176 & 0.288 & 0.609 & 0.542 \\
+tgrade.Q & -0.366 & 0.191 & -1.914 & 0.056 \\
+pnodes & 0.075 & 0.023 & 3.293 & 0.001 \\
+progrec & -0.002 & 0.001 & -2.369 & 0.018 \\
+estrec & 0.000 & 0.001 & 0.324 & 0.746 \\
+time & -0.002 & 0.000 & -8.517 & 0.000 \\
+\end{longtable}
+
+The logistic regression model was trained on all predictors without
+regularization. It achieved a test accuracy of approximately 0.664 and a
+misclassification rate of 0.336. From the logistic model, menopausal
+status, positive nodes, and level of progesterone receptor were
+identified to be the best predictors of if a patient experienced
+recurrence or not.
+
+\subsubsection{Model 2: KNN model}\label{model-2-knn-model}
+
+\begin{longtable}[]{@{}rrrrr@{}}
+\caption{KNN Cross-Validation Results}\tabularnewline
+\toprule\noalign{}
+k & Accuracy & Kappa & AccuracySD & KappaSD \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+k & Accuracy & Kappa & AccuracySD & KappaSD \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+5 & 0.694 & 0.365 & 0.058 & 0.131 \\
+10 & 0.703 & 0.387 & 0.049 & 0.107 \\
+15 & 0.710 & 0.403 & 0.038 & 0.085 \\
+20 & 0.708 & 0.397 & 0.047 & 0.108 \\
+25 & 0.719 & 0.420 & 0.057 & 0.128 \\
+30 & 0.719 & 0.419 & 0.049 & 0.116 \\
+35 & 0.719 & 0.419 & 0.058 & 0.137 \\
+40 & 0.719 & 0.421 & 0.040 & 0.098 \\
+45 & 0.716 & 0.412 & 0.054 & 0.124 \\
+50 & 0.714 & 0.410 & 0.052 & 0.120 \\
+\end{longtable}
+
+\includegraphics{F.-Project_files/figure-latex/unnamed-chunk-6-1.pdf}
+
+The KNN model was trained using standardized predictors and tuned over
+odd values of K ranging from 5 to 50. The optimal K was determined to be
+40 based on cross-validation results. The model yielded a slightly low
+test accuracy of 0.679 and a misclassification rate of 0.321.
+
+\subsubsection{Model 3: Quadratic discriminant analysis (QDA)
+Model}\label{model-3-quadratic-discriminant-analysis-qda-model}
+
+Quadratic discriminant analysis (QDA) was also applied, leveraging the
+assumption of multivariate normality and allowing for class-specific
+covariance matrices. The QDA model did not involve hyperparameter tuning
+and provided a test accuracy of 0.693 and a misclassification rate of
+0.306.
+
+\subsubsection{Model 4: Ridge Regression
+model}\label{model-4-ridge-regression-model}
+
+\includegraphics{F.-Project_files/figure-latex/unnamed-chunk-8-1.pdf}
+
+The ridge regression model, a form of penalized logistic regression with
+L2 regularization, was trained using the caret package with the alpha
+parameter fixed at zero. Lambda, the regularization strength, was tuned
+across a sequence increasing by 0.01 from 0 to 0.1 with the best chosen
+to be 0.05. The best model was selected based on cross-validation
+accuracy. This model achieved a test set accuracy of approximately
+0.650, corresponding to a misclassification rate of 0.350.
+
+\subsubsection{Model 5: Classification
+tree}\label{model-5-classification-tree}
+
+\includegraphics{F.-Project_files/figure-latex/unnamed-chunk-9-1.pdf}
+
+\begin{verbatim}
+##       cp  Accuracy     Kappa AccuracySD    KappaSD
+## 1  0.001 0.6644661 0.3104569 0.06335311 0.13120768
+## 2  0.002 0.6644661 0.3104569 0.06335311 0.13120768
+## 3  0.003 0.6626479 0.3092058 0.06506675 0.13010137
+## 4  0.004 0.6590115 0.3023501 0.06874034 0.13863785
+## 5  0.005 0.6608622 0.3040966 0.07347498 0.14732790
+## 6  0.006 0.6608622 0.3040966 0.07347498 0.14732790
+## 7  0.007 0.6590765 0.2996760 0.06974349 0.13808294
+## 8  0.008 0.6773569 0.3353842 0.05751804 0.12052167
+## 9  0.009 0.6828114 0.3453411 0.06140126 0.12878230
+## 10 0.010 0.6956734 0.3705542 0.05754348 0.12266594
+## 11 0.011 0.6975253 0.3732215 0.05679944 0.12187540
+## 12 0.012 0.7138889 0.4064861 0.05219961 0.11894080
+## 13 0.013 0.7138889 0.4064861 0.05219961 0.11894080
+## 14 0.014 0.7138889 0.4064861 0.05219961 0.11894080
+## 15 0.015 0.7247980 0.4248695 0.05332506 0.12389873
+## 16 0.016 0.7247980 0.4248695 0.05332506 0.12389873
+## 17 0.017 0.7284343 0.4328103 0.05735538 0.13284459
+## 18 0.018 0.7284343 0.4328103 0.05735538 0.13284459
+## 19 0.019 0.7247980 0.4235539 0.05666456 0.13022100
+## 20 0.020 0.7284343 0.4336643 0.04831806 0.10755452
+## 21 0.021 0.7266162 0.4272608 0.04559099 0.09901341
+## 22 0.022 0.7266162 0.4272608 0.04559099 0.09901341
+## 23 0.023 0.7247980 0.4222887 0.04429469 0.09516785
+## 24 0.024 0.7247980 0.4210489 0.04511631 0.09527591
+## 25 0.025 0.7247980 0.4210489 0.04511631 0.09527591
+## 26 0.026 0.7247980 0.4210489 0.04511631 0.09527591
+## 27 0.027 0.7229798 0.4176443 0.04537114 0.09480661
+## 28 0.028 0.7229798 0.4176443 0.04537114 0.09480661
+## 29 0.029 0.7229798 0.4181816 0.04537114 0.09523999
+## 30 0.030 0.7229798 0.4181816 0.04537114 0.09523999
+## 31 0.031 0.7211279 0.4155143 0.04741695 0.09762414
+## 32 0.032 0.7211279 0.4155143 0.04741695 0.09762414
+## 33 0.033 0.7211279 0.4155143 0.04741695 0.09762414
+## 34 0.034 0.7211279 0.4155143 0.04741695 0.09762414
+## 35 0.035 0.7211279 0.4155143 0.04741695 0.09762414
+## 36 0.036 0.7229798 0.4212629 0.04702081 0.09553775
+## 37 0.037 0.7229798 0.4212629 0.04702081 0.09553775
+## 38 0.038 0.7229798 0.4212629 0.04702081 0.09553775
+## 39 0.039 0.7194084 0.4163046 0.04608754 0.09284678
+## 40 0.040 0.7194084 0.4163046 0.04608754 0.09284678
+## 41 0.041 0.7194084 0.4163046 0.04608754 0.09284678
+## 42 0.042 0.7194084 0.4163046 0.04608754 0.09284678
+## 43 0.043 0.7139538 0.4060030 0.04342217 0.08744680
+## 44 0.044 0.7139538 0.4060030 0.04342217 0.08744680
+## 45 0.045 0.7066811 0.3968321 0.04364984 0.08505744
+## 46 0.046 0.7066811 0.3968321 0.04364984 0.08505744
+## 47 0.047 0.7066811 0.3968321 0.04364984 0.08505744
+## 48 0.048 0.6957720 0.3758360 0.04798283 0.09902112
+## 49 0.049 0.6957720 0.3758360 0.04798283 0.09902112
+## 50 0.050 0.6957720 0.3758360 0.04798283 0.09902112
+\end{verbatim}
+
+\includegraphics{F.-Project_files/figure-latex/unnamed-chunk-9-2.pdf}
+
+The classification tree model was fitted using the rpart package and
+tuned over a grid of complexity parameters (cp) ranging from 0.001 to
+0.05. The optimal cp value was found to be approximately 0.02. The best
+tree model had a test accuracy of 0.686 and the highest
+misclassification rate at 0.314.
+
+\subsubsection{Model 6: Adaboost model}\label{model-6-adaboost-model}
+
+\begin{verbatim}
+## Warning: package 'adabag' was built under R version 4.4.3
+\end{verbatim}
+
+\begin{verbatim}
+## Loading required package: foreach
+\end{verbatim}
+
+\begin{verbatim}
+## Loading required package: doParallel
+\end{verbatim}
+
+\begin{verbatim}
+## Loading required package: iterators
+\end{verbatim}
+
+\begin{verbatim}
+## Loading required package: parallel
+\end{verbatim}
+
+Finally, an AdaBoost model was implemented using the adabag package,
+with the number of boosting rounds (mfinal) set to 50. AdaBoost which
+combines multiple weak learners, usually decision trees, into a stronger
+classifier by iteratively focusing on difficult-to-classify observations
+resulted in a test accuracy of 0.730 and a misclassification rate of
+0.270.
+
+\subsection{Model Comparison}\label{model-comparison}
+
+\begin{longtable}[]{@{}lrrrr@{}}
+\caption{Model Performance Comparison}\tabularnewline
+\toprule\noalign{}
+Model & Accuracy & Misc\_Rate & Sensitivity & Specificity \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Model & Accuracy & Misc\_Rate & Sensitivity & Specificity \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Adaboost & 0.730 & 0.270 & 0.646 & 0.806 \\
+QDA & 0.693 & 0.307 & 0.723 & 0.667 \\
+Classification Tree & 0.686 & 0.314 & 0.889 & 0.462 \\
+KNN & 0.679 & 0.321 & 0.631 & 0.722 \\
+Logistic Regression & 0.664 & 0.336 & 0.600 & 0.722 \\
+Ridge Regression & 0.650 & 0.350 & 0.554 & 0.736 \\
+\end{longtable}
+
+The comparative performance of the six models is summarized by their
+respective accuracy, misclassification rate, sensitivity, and
+specificity on the test data. Among all six models, AdaBoost achieved
+the best results, with the lowest misclassification rate (0.27) and
+highest accuracy (0.73). QDA, classification tree, and KNN followed
+closely behind, while Ridge and logistic regression models were less
+accurate. The tree's interpretability is a strength, but it came at the
+cost of predictive performance in this case. AdaBoost's success can be
+attributed to its ensemble nature and ability to focus on misclassified
+instances, which allowed it to correct the weaknesses of simple
+classifiers through iterative learning.
+
+The combination of preprocessing, model tuning, and appropriate
+cross-validation contributed to the overall robustness of this modeling
+exercise. Each model was tuned over a meaningful range of parameters,
+and cross-validation ensured that the model choices were not overfitted
+to the training data. Performance on the unseen test set validated the
+modeling decisions made throughout the project.
+
+\subsection{Conclusion}\label{conclusion}
+
+This project evaluated six classification models using the GBSG2 dataset
+to predict recurrence in breast cancer patients. Through a structured
+analysis involving exploratory data analysis, cross-validation,
+hyperparameter tuning, and test set evaluation, the AdaBoost model
+emerged as the most accurate and reliable predictive model. It achieved
+the highest test accuracy and the lowest misclassification rate, while
+also maintaining strong sensitivity and specificity. Quadratic
+discriminant analysis (QDA) and the classification tree also performed
+well, outperforming models such as ridge regression and K-nearest
+neighbors (KNN), and highlighting their effectiveness in clinical
+prediction settings. While logistic regression offered a strong and
+interpretable baseline, ensemble and tree-based models proved more
+capable of capturing the underlying patterns in the data.
+
+Overall, this analysis illustrates the importance of model comparison,
+proper validation, and algorithm tuning in building reliable predictive
+models. These findings can serve as a foundation for future work in
+medical prediction, where combining interpretability with predictive
+strength remains a key challenge.
+
+\end{document}

@@ -1,0 +1,541 @@
+---
+title: "STA 567 Project"
+author: "SIMON ATOYIRE"
+date: "2025-04-18"
+output: html_document
+---
+
+
+```{r setup, include=FALSE, message=FALSE, warning=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+# Load necessary packages
+library(TH.data)       # for GBSG2 dataset
+library(dplyr)
+library(caret)
+library(MASS)          # for QDA
+library(class)         # for KNN
+library(rpart)         # for classification tree
+library(rpart.plot)    # for plotting tree
+library(ggplot2)
+library(corrplot)
+library(kableExtra)
+library(patchwork)
+library(tidyr)
+```
+
+# Introduction
+
+The goal of this project is to identify the best predictive model for recurrence among breast cancer patients using the GBSG2 dataset. The dataset comprises clinical and demographic information on German patients with node-positive breast cancer, including variables such as age, tumor size, hormonal therapy status, menopausal status, number of positive lymph nodes, and hormone receptor levels. The response variable of interest is recurrence, coded as a binary outcome to indicate whether a patient experienced a relapse. Given the clinical relevance of recurrence prediction, accurate classification can inform patient monitoring strategies and treatment plans. This project evaluates several classification algorithms to determine the most accurate model, using the misclassification rate as the primary evaluation metric, along with sensitivity and specificity to assess model performance comprehensively.
+
+### Data Description
+
+The GBSG data set contains patient records from a 1984-1989 trial conducted by the German Breast Cancer Study Group (GBSG) of 720 patients with node positive breast cancer; it retains the 686 patients with complete data for the prognostic variables. The data consist of 686 observations and 11 variables defined below.
+
+* `pid` - patient identifier
+* `age` - age of patient in years
+* `horTH` - hormonal therapy, a factor at two levels no and yes
+* `menostat` - menopausal status, a factor at two levels pre (premenopausal) and post (postmenopausal)
+* `tsize` - tumor size (in mm)
+* `tgrade` - tumor grade, a ordered factor at levels I < II < III
+* `pnodes` - number of positive nodes
+* `progrec` - progesterone receptor (in fmol)
+* `estrec` - estrogen receptor (in fmol)
+* `time` - recurrence free survival time (in days)
+* `cens` - censoring indicator (0- censored, 1- event)
+
+
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+# Load data
+data(GBSG2)
+Mydata <- GBSG2
+
+# Check data structure
+# str(mydata)
+# summary(mydata)
+
+# Outcome variable: recurrence (binary classification)
+
+Mydata$recurrence <- as.factor(Mydata$cens)
+
+# Remove unrequired columns
+mydata <- Mydata %>% dplyr::select(-cens) 
+mydata1 <- mydata %>%
+  dplyr::select(-time)
+
+# Check for NA values
+#colSums(is.na(mydata))
+
+```
+
+
+# Exploratory Data Analysis
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+# # Distribution of recurrence
+# table(mydata$recurrence)
+# 
+
+# Visualizing distributions
+
+plot1 <- ggplot(mydata1, aes(x=recurrence, fill=recurrence)) +
+  geom_bar() +
+  labs(
+       x = "Recurrence",
+       y = "Number of patients") +
+  theme_minimal()
+
+plot2 <- ggplot(mydata1, aes(x=horTh, fill=recurrence)) +
+  geom_bar() +
+  labs( 
+       x = "Hormonal therapy",
+       y = "Number of patients") +
+  theme_minimal()
+
+plot3 <- ggplot(mydata1, aes(x=menostat, fill=recurrence)) +
+  geom_bar() +
+  labs(
+       x = "Menopausal status",
+       y = "Number of patients") +
+  theme_minimal()
+
+# Combine into a 1-row
+(plot1 | plot2 | plot3) + 
+  plot_annotation(title = "Fig.1: Distribution of categorical variables by recurrence status")
+
+
+library(corrplot)
+
+corr_vars <- mydata1 %>% select_if(is.numeric)
+corrplot(cor(corr_vars), method = "number", main="Fig.2: Correlation Plot")
+
+
+# Reshape data to long format
+long_data <- mydata1 %>%
+  pivot_longer(cols = where(is.numeric), names_to = "variable", values_to = "value")
+
+# Faceted boxplot
+ggplot(long_data, aes(x = recurrence, y = value, fill = recurrence)) +
+  geom_boxplot() +
+  facet_wrap(~variable, scales = "free_y") +
+  theme_minimal() +
+  labs(title = "Fig.3: Distribution of variables by recurrence status")
+
+
+
+
+
+
+
+
+
+# 
+# ggplot(mydata1, aes(x=recurrence, fill=recurrence)) +
+#   geom_bar() +
+#   labs(title = "Fig.1: Distribution of recurrence status",
+#        x = "Recurrence",
+#        y = "Number of patients") +
+#   theme_minimal()
+# 
+# ggplot(mydata1, aes(x=horTh, fill=recurrence)) +
+#   geom_bar() +
+#   labs(title = "Fig.1: Distribution of hormonal therapy across recurrence status",
+#        x = "Hormonal therapy",
+#        y = "Number of patients") +
+#   theme_minimal()
+# 
+# 
+# ggplot(mydata1, aes(x=menostat, fill=recurrence)) +
+#   geom_bar() +
+#   labs(title = "Fig.1: Distribution of menopausal status across recurrence status",
+#        x = "Menopausal status",
+#        y = "Number of patients") +
+#   theme_minimal()
+# 
+# 
+# 
+# # Correlation between numeric predictors
+# 
+# corr_vars <- mydata1 %>%
+#   select_if(is.numeric)
+# 
+# corrplot(cor(corr_vars), method = "number")
+# 
+# # Boxplots for numeric variables by recurrence
+# numeric_cols <- names(corr_vars)
+# for(col in numeric_cols){
+#   print(
+#     ggplot(mydata1, aes(x=recurrence, y=.data[[col]], fill=recurrence)) +
+#       geom_boxplot() +
+#       theme_minimal() +
+#       labs(title=paste("Boxplot of", col, "by recurrence status"))
+#   )
+# }
+
+
+
+```
+
+
+
+Exploratory data analysis (EDA) was conducted to understand the structure and distribution of the dataset before modeling. The dataset was found to have no missing values, and the number of patients who did not experience recurrence appear to be slightly more than those who experienced recurrence as seen in Fig.1. Descriptive statistics and visualizations were used to explore both numeric and categorical variables. For quantitative variables such as age, tumor size, and number of positive lymph nodes, the boxplots and histograms revealed some right-skewed distributions, particularly for tumor size, number of positive lymph nodes, progesterone receptor, and estrogen receptor. These visualizations also suggested that patients who experienced recurrence were older and tended to have higher number of positive lymph nodes and lower progesterone and estrogen receptor levels. Correlation analysis among numeric predictors showed low to moderate correlations, reducing concerns about multicollinearity and indicating that the variables could contribute independently to the predictive models. Bar plots of hormone therapy and menopausal status across recurrence categories highlighted some potential relationships between the variables and recurrence status of patients.
+
+
+# Data Analysis
+
+### Model Fitting and Tuning
+
+Six classification models were fitted and compared: ridge logistic regression, k-nearest neighbors (KNN), quadratic discriminant analysis (QDA), ridge regression, classification trees, and AdaBoost. The accuracy of these models in predicting if a patient experiences recurrence or not were compared and the best model was selected.
+
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+# Split data
+
+# Number of observations for test set (80%/20% split)
+ntest <- floor(nrow(mydata)/5)
+
+# Set seed for reproducibility
+set.seed(041725)
+
+# Test set
+test_index <- sort(sample(1:nrow(mydata), ntest))
+test_data <- mydata[test_index,]
+#head(test_data)
+#dim(test_data)
+
+# Training set
+train_data <- mydata[-test_index,]
+#head(train_data)
+#dim(train_data)
+```
+
+
+
+### Model 1: Logistic Regression
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+log_model <- glm(recurrence ~ ., data=train_data, family=binomial)
+library(knitr)
+library(kableExtra)
+
+# Convert to data frame
+log_coef <- as.data.frame(summary(log_model)$coefficients)
+colnames(log_coef) <- c("Estimate", "Std. Error", "z value", "p-value")
+
+# Create styled kable
+kable(log_coef, digits = 3,
+      caption="Logistic Regression Results") 
+
+
+# Predictions
+test_data$log_pred <- predict(log_model, test_data, type="response")
+test_data$log_class <- ifelse(test_data$log_pred > 0.5, "1", "0")
+
+# Confusion Matrix and Accuracy
+log_conf_matrix <- confusionMatrix(factor(test_data$log_class), test_data$recurrence, positive = "1")
+
+
+# Accuracy, Sensitivity, Specificity
+log_accuracy <- log_conf_matrix$overall["Accuracy"]
+log_sens <- log_conf_matrix$byClass["Sensitivity"]
+log_spec <- log_conf_matrix$byClass["Specificity"]
+
+
+# Misclassification rate
+Log_misc.R <- mean(test_data$log_class != test_data$recurrence)
+#cat("Misclassification rate for the logistic regression is", Log_misc.R, "\n" )
+```
+
+
+The logistic regression model was trained on all predictors without regularization. It achieved a test accuracy of approximately 0.664 and a misclassification rate of 0.336. From the logistic model, menopausal status, positive nodes, and level of progesterone receptor were identified to be the best predictors of if a patient experienced recurrence or not. 
+
+
+### Model 2: KNN model
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+set.seed(041725)
+
+# Normalize predictors for KNN
+preProcValues <- preProcess(train_data, method=c("center", "scale"))
+train_norm <- predict(preProcValues, train_data)
+test_norm <- predict(preProcValues, test_data)
+
+knn_grid <- expand.grid(k = seq(5, 50, by = 5))
+
+knn_model <- train(recurrence ~ ., 
+                   data=train_norm, method="knn", trControl=trainControl(method="cv", number=10), 
+                   tuneGrid=knn_grid)
+
+kable(knn_model$results, digits = 3, caption = "KNN Cross-Validation Results")
+plot(knn_model)
+
+# Predictions
+test_norm$knn_pred <- predict(knn_model, test_norm)
+
+# Confusion Matrix and Accuracy
+KNN_Conf_matrix <- confusionMatrix(test_norm$knn_pred, test_norm$recurrence, positive = "1")
+
+
+# Accuracy, Sensitivity, Specificity
+KNN_accuracy <- KNN_Conf_matrix$overall["Accuracy"]
+KNN_sens <- KNN_Conf_matrix$byClass["Sensitivity"]
+KNN_spec <- KNN_Conf_matrix$byClass["Specificity"]
+
+
+
+# Misclassification rate
+KNN_misc.R <- mean(test_norm$knn_pred != test_norm$recurrence)
+#cat("Misclassification rate for the KNN model is", KNN_misc.R, "\n" )
+```
+
+
+The KNN model was trained using standardized predictors and tuned over odd values of K ranging from 5 to 50. The optimal K was determined to be 40 based on cross-validation results. The model yielded a slightly low test accuracy of 0.679 and a misclassification rate of 0.321. 
+
+
+### Model 3: Quadratic discriminant analysis (QDA) Model
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+# lda_model <- lda(recurrence ~ ., data=train_data)
+# test_data$lda_pred <- predict(lda_model, test_data)$class
+# 
+# # Misclassification rate
+# LDA_misc.R <- mean(test_data$lda_pred != test_data$recurrence)
+# cat("Misclassification rate for the LDA model is", LDA_misc.R, "\n" )
+# 
+# # Confusion Matrix and Accuracy
+# confusionMatrix(test_data$lda_pred, test_data$recurrence)
+
+
+
+
+qda_model <- qda(recurrence ~ ., data=train_data)
+test_data$qda_pred <- predict(qda_model, test_data)$class
+
+
+# Confusion Matrix and Accuracy
+QDA_Conf_matrix <- confusionMatrix(test_data$qda_pred, test_data$recurrence, positive = "1")
+
+
+# Accuracy, Sensitivity, Specificity
+QDA_accuracy <- QDA_Conf_matrix$overall["Accuracy"]
+QDA_sens <- QDA_Conf_matrix$byClass["Sensitivity"]
+QDA_spec <- QDA_Conf_matrix$byClass["Specificity"]
+
+# Misclassification rate
+QDA_misc.R <- mean(test_data$qda_pred != test_data$recurrence)
+#cat("Misclassification rate for the QDA model is", QDA_misc.R, "\n")
+
+
+```
+
+
+Quadratic discriminant analysis (QDA) was also applied, leveraging the assumption of multivariate normality and allowing for class-specific covariance matrices. The QDA model did not involve hyperparameter tuning and provided a test accuracy of 0.693 and a misclassification rate of 0.306.
+
+
+
+### Model 4: Ridge Regression model
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+set.seed(04212025)
+
+R_model <- train(recurrence~., data = train_data, method= "glmnet",  
+                    trControl=trainControl(method="cv", 10), 
+                    preProcess = c("center", "scale"),
+                    tuneGrid = expand.grid(alpha=0, lambda=seq(0, 0.1, by=0.01)))
+
+plot(R_model)
+
+# Ridge.lambda <- R_model$results %>% 
+#   filter(Accuracy == max(Accuracy))
+# Ridge.lambda
+
+# Obtain best lambda
+best.Ridge.lambda <- R_model$bestTune$lambda
+#cat("The chosen lambda is ", best.Ridge.lambda, "\n")
+#R.best_accuracy <- round(subset(R_model$results, lambda == best.Ridge.lambda)$Accuracy, 4)
+
+
+# Predict on test data
+test_data$r_pred <- predict(R_model, newdata = test_data)
+
+# Create confusion matrix
+R_conf_matrix <- confusionMatrix(test_data$r_pred, test_data$recurrence, positive = "1")
+
+# Accuracy, Sensitivity, Specificity
+R_accuracy <- R_conf_matrix$overall["Accuracy"]
+R_sens <- R_conf_matrix$byClass["Sensitivity"]
+R_spec <- R_conf_matrix$byClass["Specificity"]
+
+R_misc.rate <- 1 - R_accuracy
+#cat("Misclassification rate for the Ridge model is ", R_misc.rate, "\n")
+
+
+```
+
+
+The ridge regression model, a form of penalized logistic regression with L2 regularization, was trained using the caret package with the alpha parameter fixed at zero. Lambda, the regularization strength, was tuned across a sequence increasing by 0.01 from 0 to 0.1 with the best chosen to be 0.05. The best model was selected based on cross-validation accuracy. This model achieved a test set accuracy of approximately 0.650, corresponding to a misclassification rate of 0.350.
+
+
+
+### Model 5: Classification tree
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+set.seed(041725)
+tree_grid <- expand.grid(cp = seq(0.001, 0.05, by=0.001))
+
+tree_model <- train(recurrence ~ ., data=train_data, 
+                    method="rpart", 
+                    trControl=trainControl(method="cv", number=10), tuneGrid=tree_grid)
+
+#tree_model
+plot(tree_model)
+tree_model$results
+# Plot best tree
+rpart.plot(tree_model$finalModel)
+
+# Predictions
+tree_pred <- predict(tree_model, test_data)
+
+
+# Create Confusion Matrix
+Tree_conf_matrix <- confusionMatrix(tree_pred, test_data$recurrence)
+
+# Accuracy, Sensitivity, Specificity
+Tree_accuracy <- Tree_conf_matrix$overall["Accuracy"]
+Tree_sens <- Tree_conf_matrix$byClass["Sensitivity"]
+Tree_spec <- Tree_conf_matrix$byClass["Specificity"]
+
+#Misclassification rate
+Tree_misc.R <- mean(tree_pred != test_data$recurrence)
+#cat("Misclassification rate for the tree model is", Tree_misc.R, "\n" )
+```
+
+
+The classification tree model was fitted using the rpart package and tuned over a grid of complexity parameters (cp) ranging from 0.001 to 0.05. The optimal cp value was found to be approximately 0.02. The best tree model had a test accuracy of 0.686 and the highest misclassification rate at 0.314.
+
+
+
+### Model 6: Adaboost model
+
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+library(adabag)
+
+
+set.seed(04212025)
+
+# Ensure the outcome is a factor
+# train_data$recurrence <- as.factor(train_data$recurrence)
+# test_data$recurrence <- as.factor(test_data$recurrence)
+
+# Fit AdaBoost model
+ada_boost_model <- boosting(recurrence ~ ., data = train_data, boos = TRUE, mfinal = 50)
+
+# Predict on test data
+ada_pred <- predict.boosting(ada_boost_model, newdata = test_data)
+
+# Convert prediction and actuals to factors with same levels
+preds <- factor(ada_pred$class, levels = levels(test_data$recurrence))
+actuals <- test_data$recurrence
+
+# Use caret to extract metrics
+Ada_conf <- confusionMatrix(preds, test_data$recurrence, positive = "1")
+Ada_Accuracy <- Ada_conf$overall["Accuracy"]
+Ada_misc.R <- 1 - Ada_Accuracy
+
+
+
+# Sensitivity and Specificity
+Ada_sens <- Ada_conf$byClass["Sensitivity"]
+Ada_spec <- Ada_conf$byClass["Specificity"]
+
+```
+
+Finally, an AdaBoost model was implemented using the adabag package, with the number of boosting rounds (mfinal) set to 50. AdaBoost which combines multiple weak learners, usually decision trees, into a stronger classifier by iteratively focusing on difficult-to-classify observations resulted in a test accuracy of 0.730 and a misclassification rate of 0.270.
+
+
+## Model Comparison
+
+```{r, echo=FALSE}
+Performance <- data.frame(
+  Model = c("Adaboost", "QDA", "Classification Tree", "KNN", "Logistic Regression", "Ridge Regression"),
+  
+  Accuracy = c(
+    Ada_Accuracy,
+    QDA_accuracy,
+    Tree_accuracy,
+    KNN_accuracy,
+    log_accuracy, 
+    R_accuracy
+    
+  ),
+  
+  Misc_Rate = c(
+    Ada_misc.R,
+    QDA_misc.R,
+    Tree_misc.R,
+    KNN_misc.R,
+    Log_misc.R,
+    R_misc.rate
+  ),
+  
+  Sensitivity = c(
+    Ada_sens,
+    QDA_sens,
+    Tree_sens,
+    KNN_sens,
+    log_sens,
+    R_sens
+    
+  ),
+  
+  Specificity = c(
+    Ada_spec,
+    QDA_spec,
+    Tree_spec,
+    KNN_spec,
+    log_spec,
+    R_spec
+    
+  )
+)
+
+kable(Performance, digits = 3, 
+      caption = "Model Performance Comparison")
+
+
+
+```
+
+The comparative performance of the six models is summarized by their respective accuracy, misclassification rate, sensitivity, and specificity on the test data. Among all six models, AdaBoost achieved the best results, with the lowest misclassification rate (0.27) and highest accuracy (0.73). QDA, classification tree, and KNN followed closely behind, while Ridge and logistic regression models were less accurate. The tree’s interpretability is a strength, but it came at the cost of predictive performance in this case. AdaBoost’s success can be attributed to its ensemble nature and ability to focus on misclassified instances, which allowed it to correct the weaknesses of simple classifiers through iterative learning.
+
+The combination of preprocessing, model tuning, and appropriate cross-validation contributed to the overall robustness of this modeling exercise. Each model was tuned over a meaningful range of parameters, and cross-validation ensured that the model choices were not overfitted to the training data. Performance on the unseen test set validated the modeling decisions made throughout the project.
+
+
+
+
+# Conclusion
+
+This project evaluated six classification models using the GBSG2 dataset to predict recurrence in breast cancer patients. Through a structured analysis involving exploratory data analysis, cross-validation, hyperparameter tuning, and test set evaluation, the AdaBoost model emerged as the most accurate and reliable predictive model. It achieved the highest test accuracy and the lowest misclassification rate, while also maintaining strong sensitivity and specificity. Quadratic discriminant analysis (QDA) and the classification tree also performed well, outperforming models such as ridge regression and K-nearest neighbors (KNN), and highlighting their effectiveness in clinical prediction settings. While logistic regression offered a strong and interpretable baseline, ensemble and tree-based models proved more capable of capturing the underlying patterns in the data.
+
+Overall, this analysis illustrates the importance of model comparison, proper validation, and algorithm tuning in building reliable predictive models. These findings can serve as a foundation for future work in medical prediction, where combining interpretability with predictive strength remains a key challenge.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
